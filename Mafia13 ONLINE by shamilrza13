@@ -1,0 +1,108 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Mafia 13 Online</title>
+    <style>
+        body { background: #121212; color: #e0e0e0; font-family: 'Segoe UI', sans-serif; margin: 0; display: flex; flex-direction: column; height: 100vh; overflow: hidden; }
+        
+        /* Верхняя панель */
+        header { background: #1f1f1f; padding: 10px; border-bottom: 2px solid #800000; display: flex; justify-content: space-between; align-items: center; }
+        .role-box { background: #333; padding: 5px 10px; border: 1px solid #555; border-radius: 4px; color: #ff4444; font-weight: bold; }
+
+        /* Игровое поле */
+        main { display: flex; flex: 1; overflow: hidden; }
+
+        /* Чат ПО СЕРЕДИНЕ (Пункт 8) */
+        #chat-area { flex: 1; display: flex; flex-direction: column; background: #181818; }
+        #messages { flex: 1; overflow-y: auto; padding: 15px; display: flex; flex-direction: column; gap: 8px; }
+        .msg { background: #262626; padding: 8px 12px; border-radius: 10px; width: fit-content; max-width: 80%; }
+        .msg.system { background: transparent; color: #888; font-style: italic; align-self: center; }
+
+        #controls { padding: 10px; background: #222; display: flex; gap: 10px; }
+        input[type="text"] { flex: 1; background: #333; border: 1px solid #444; color: white; padding: 10px; border-radius: 5px; }
+        button { background: #800000; color: white; border: none; padding: 10px 20px; border-radius: 5px; font-weight: bold; }
+
+        /* Список игроков СПРАВА (Пункт 8) */
+        #players-sidebar { width: 200px; background: #1f1f1f; border-left: 1px solid #333; padding: 10px; display: flex; flex-direction: column; gap: 10px; }
+        .player { background: #2c2c2c; padding: 10px; border-radius: 5px; text-align: center; border: 1px solid #444; }
+        .player.dead { opacity: 0.4; text-decoration: line-through; background: #1a1a1a; }
+        .player.mafia-target { border-color: #ff0000; box-shadow: 0 0 5px #ff0000; }
+    </style>
+</head>
+<body>
+
+<header>
+    <div>
+        <input type="text" id="nickInput" placeholder="Твой ник..." onchange="updateNick()" style="width:120px; padding:5px;">
+    </div>
+    <div id="status">Фаза: Ожидание</div>
+    <div class="role-box" id="myRole">Роль: ???</div>
+</header>
+
+<main>
+    <section id="chat-area">
+        <div id="messages">
+            <div class="msg system">Добро пожаловать в Mafia 13!</div>
+        </div>
+        <div id="controls">
+            <input type="text" id="msgInput" placeholder="Напишите сообщение...">
+            <button onclick="sendMsg()">></button>
+        </div>
+    </section>
+
+    <aside id="players-sidebar">
+        <h4 style="margin:0; text-align:center;">Живые (0)</h4>
+        <div id="playersList">
+            </div>
+    </aside>
+</main>
+
+<script>
+    let myName = "Игрок";
+    let myRole = "Мирный";
+    let isAlive = true;
+
+    function updateNick() {
+        myName = document.getElementById('nickInput').value || "Аноним";
+        addSystemMsg(`Вы сменили ник на ${myName}`);
+    }
+
+    function addSystemMsg(text) {
+        const msgDiv = document.createElement('div');
+        msgDiv.className = 'msg system';
+        msgDiv.innerText = text;
+        document.getElementById('messages').appendChild(msgDiv);
+    }
+
+    function sendMsg() {
+        if (!isAlive) return; // Мертвые не пишут (Пункт 9)
+        const input = document.getElementById('msgInput');
+        if (input.value.trim() === "") return;
+
+        const msgDiv = document.createElement('div');
+        msgDiv.className = 'msg';
+        msgDiv.innerHTML = `<b>${myName}:</b> ${input.value}`;
+        document.getElementById('messages').appendChild(msgDiv);
+        input.value = "";
+        
+        // Скролл вниз
+        const m = document.getElementById('messages');
+        m.scrollTop = m.scrollHeight;
+    }
+
+    // Рандомные роли (Пункт 3)
+    function startGame() {
+        const roles = ["Мирный", "Мирный", "Мирный", "Мирный", "Мафия", "Мафия", "Доктор", "Детектив"];
+        myRole = roles[Math.floor(Math.random() * roles.length)];
+        document.getElementById('myRole').innerText = "Роль: " + myRole;
+        addSystemMsg("Игра началась! Ваша роль: " + myRole);
+    }
+
+    // Нажми на "Роль: ???" чтобы протестировать рандом
+    document.getElementById('myRole').onclick = startGame;
+</script>
+
+</body>
+</html>
